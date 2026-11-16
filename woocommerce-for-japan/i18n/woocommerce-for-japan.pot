@@ -2258,6 +2258,14 @@ msgid "Turn on \"Hide the user list from the REST API\" under Settings on this t
 msgstr ""
 
 #: assets/js/build/admin/settings.js:1
+msgid "User names found from author IDs"
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "Turn on \"Hide user names from visitors\" under Settings on this tab, or stop ?author= links from redirecting visitors who are not logged in to the author page with a security plugin."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
 msgid "File listing of the uploads directory"
 msgstr ""
 
@@ -2627,6 +2635,10 @@ msgid "The check data was deleted from wc.artws.info and from this site."
 msgstr ""
 
 #: assets/js/build/admin/settings.js:9
+msgid "The check data kept on this site was deleted."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:9
 msgid "wc.artws.info no longer accepts the earlier registration of this site, so earlier results can no longer be shown. The next check registers this site again. wc.artws.info deletes the earlier results after 180 days."
 msgstr ""
 
@@ -2694,6 +2706,10 @@ msgstr ""
 
 #: assets/js/build/admin/settings.js:10
 msgid "This deletes this site's data on wc.artws.info, and the consent and the report kept on this site."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:10
+msgid "This deletes the consent and the report kept on this site. No registration for this site's URL is kept here, so nothing is sent to wc.artws.info."
 msgstr ""
 
 #: assets/js/build/admin/settings.js:10
@@ -3076,6 +3092,14 @@ msgstr ""
 
 #: assets/js/build/admin/settings.js:18
 msgid "Do not answer the users REST route (/wp-json/wp/v2/users) for visitors who are not logged in. Logged-in users keep their WordPress permissions (a browser tab opened on the route without a nonce counts as a visitor). Turn it off if a public page of this site lists authors through the REST API."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:23
+msgid "Hide user names from visitors"
+msgstr ""
+
+#: assets/js/build/admin/settings.js:23
+msgid "For visitors who are not logged in, author pages (?author= links included) answer \"not found\", author links lead to the home page, and the users sitemap, comment classes and oEmbed leave user names out. For everyone, a failed login on the WordPress and WooCommerce forms, a lost password request and a wrong application password in the REST API get the same answer whether the user exists or not. Logged-in users see the site as before. Turn it off if your theme shows author pages. A display name that is the same as the user name still shows it: change the display name on the user's profile."
 msgstr ""
 
 #: assets/js/build/admin/settings.js:18
@@ -3703,4 +3727,14 @@ msgstr ""
 
 #: assets/js/build/paidy/wizard/paidy.js:5
 msgid "pass this time"
+msgstr ""
+
+#. translators: %s: URL of the lost password page
+#: includes/class-jp4wc-security-hardening.php:326
+#, php-format
+msgid "<strong>Error:</strong> The username, email address or password is incorrect. <a href=\"%s\">Lost your password?</a>"
+msgstr ""
+
+#: includes/class-jp4wc-security-hardening.php:413
+msgid "The username, email address or password is incorrect."
 msgstr ""
