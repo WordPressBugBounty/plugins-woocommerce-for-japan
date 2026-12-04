@@ -5,7 +5,7 @@
  * Description: Woocommerce toolkit for Japanese use.
  * Author: Artisan Workshop
  * Author URI: https://wc.artws.info/
- * Version: 3.2.1
+ * Version: 3.3.0
  * Requires PHP: 8.3
  * Requires Plugins: woocommerce
  * Requires at least: 6.7
@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-define( 'JP4WC_VERSION', '3.2.1' );
+define( 'JP4WC_VERSION', '3.3.0' );
 
 require_once __DIR__ . '/class-jp4wc.php';
 
@@ -173,19 +173,9 @@ function jp4wc_bundled_translation_file() {
 	return $files[ $locale ];
 }
 
-// Register activation hook.
-register_activation_hook( __FILE__, 'jp4wc_activation_redirect' );
-// deactivation.
+// Deactivation. The redirect to the Paidy wizard is due only after the first
+// install (JP4WC_Install), never after an activation or a deactivation (#350).
 register_deactivation_hook( __FILE__, 'jp4wc_on_deactivation' );
-
-/**
- * Add option for activation redirect.
- *
- * @return void
- */
-function jp4wc_activation_redirect() {
-	add_option( 'paidy_do_activation_redirect', true );
-}
 
 /**
  * Flush rewrite rules on deactivate.
@@ -193,7 +183,6 @@ function jp4wc_activation_redirect() {
  * @return void
  */
 function jp4wc_on_deactivation() {
-	add_option( 'paidy_do_activation_redirect', true );
 	flush_rewrite_rules();
 	// Events of the security check (JP4WC_Security_Feed, not loaded without WooCommerce).
 	// After activation, JP4WC_Security_Feed::ensure_schedule() schedules the sync again on the next request.
@@ -246,6 +235,94 @@ function jp4wc_fallback_notice() {
 		</ul>
 	</div>
 	<?php
+}
+
+// Links in the plugin's row on the Plugins screen, which lists the plugin without WooCommerce too (#351).
+add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'jp4wc_plugin_action_links' );
+add_filter( 'plugin_row_meta', 'jp4wc_plugin_row_meta', 10, 2 );
+
+/**
+ * Adds "Settings" to the action links of the plugin's row on the Plugins screen.
+ *
+ * The settings screen exists only while WooCommerce is active and opens only
+ * for store managers. The network admin has no settings screen and uses
+ * another filter, so the link is not added there.
+ *
+ * @since 3.3.0
+ * @param array $links Action links of the row.
+ * @return array
+ */
+function jp4wc_plugin_action_links( $links ) {
+	$links = (array) $links;
+	if ( ! class_exists( 'WooCommerce', false ) || ! current_user_can( 'manage_woocommerce' ) ) {
+		return $links;
+	}
+	$label = jp4wc_with_bundled_translation(
+		static function () {
+			return __( 'Settings', 'woocommerce-for-japan' );
+		}
+	);
+	array_unshift( $links, sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=jp4wc-settings' ) ), esc_html( $label ) ) );
+	return $links;
+}
+
+/**
+ * Adds "Documentation", "Support" and "PRO version" to the plugin's row on the Plugins screen.
+ *
+ * Only the link to JP4WC PRO carries campaign parameters (place and item
+ * only), and it shows only when jp4wc_plugin_row_links_pro() allows it.
+ *
+ * @since 3.3.0
+ * @param array  $links Links below the plugin's description.
+ * @param string $file  Plugin file relative to the plugins directory.
+ * @return array
+ */
+function jp4wc_plugin_row_meta( $links, $file ) {
+	if ( plugin_basename( __FILE__ ) !== $file ) {
+		return $links;
+	}
+	$links = (array) $links;
+	$items = jp4wc_with_bundled_translation(
+		static function () {
+			$items = array(
+				array( 'https://artisanworkshop.github.io/Japanized-for-WooCommerce/', __( 'Documentation', 'woocommerce-for-japan' ) ),
+				array( 'https://wordpress.org/support/plugin/woocommerce-for-japan/', __( 'Support', 'woocommerce-for-japan' ) ),
+			);
+			if ( jp4wc_plugin_row_links_pro() ) {
+				$items[] = array( JP4WC_Recommendations::url( 'https://wc4jp-pro.work/product/jp4wc-pro/', 'pro', 'plugins-row-v1' ), __( 'PRO version', 'woocommerce-for-japan' ) );
+			}
+			return $items;
+		}
+	);
+	foreach ( $items as $item ) {
+		$links[] = sprintf( '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>', esc_url( $item[0] ), esc_html( $item[1] ) );
+	}
+	return $links;
+}
+
+/**
+ * Tells whether the plugin's row on the Plugins screen links to JP4WC PRO.
+ *
+ * As for the Recommended box of the settings screen (JP4WC_Recommendations),
+ * only for store managers whose admin is in Japanese, while JP4WC PRO is
+ * inactive and unless the store turned recommendations off; unlike the box,
+ * from the first day. Not in the network admin, where the setting read would
+ * be the main site's. JP4WC_Recommendations is loaded only while WooCommerce
+ * is active, and during an update this file can run with the includes/ of a
+ * version without it.
+ *
+ * @since 3.3.0
+ * @return bool
+ */
+function jp4wc_plugin_row_links_pro() {
+	if ( ! class_exists( 'JP4WC_Recommendations', false ) || ! method_exists( 'JP4WC_Recommendations', 'url' ) || ! method_exists( 'JP4WC_Recommendations', 'is_pro_active' ) || ! defined( 'JP4WC_Recommendations::HIDE_OPTION' ) ) {
+		return false;
+	}
+	return ! is_network_admin()
+		&& current_user_can( 'manage_woocommerce' )
+		&& 'ja' === get_user_locale()
+		&& '1' !== get_option( JP4WC_Recommendations::HIDE_OPTION, '' )
+		&& ! JP4WC_Recommendations::is_pro_active();
 }
 
 /**
@@ -339,25 +416,40 @@ if ( ! class_exists( 'WC_Paidy' ) ) :
 		new WC_Paidy_Admin_Notices();
 	}
 
-	// Redirect when the plugin is activated or updated.
+	// Redirect once after the first install.
 	add_action( 'admin_init', 'paidy_redirect_to_wizard' );
 
 	/**
-	 * Redirects to the Paidy wizard after plugin activation.
+	 * Redirects to the Paidy wizard once after the first install.
+	 *
+	 * JP4WC_Install sets `paidy_do_activation_redirect` on the first install
+	 * only. The first admin page a store manager opens then decides: it opens
+	 * the wizard when Paidy is off and the store had an order in the last 5
+	 * days, and removes the flag either way, so the wizard never opens days
+	 * later. From then on the card on the Payment tab of the settings screen
+	 * suggests Paidy (JP4WC_Paidy_Card, #350).
 	 */
 	function paidy_redirect_to_wizard() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Shared with the standalone Paidy for WooCommerce plugin; whichever loads first defines it (class_exists( 'WC_Paidy' )).
 		if ( ! class_exists( 'WC_Gateway_Paidy' ) ) {
 			return;
 		}
-		if ( get_option( 'paidy_do_activation_redirect', false ) ) {
-			// Read the setting rather than create a gateway, whose constructor adds its hooks again.
-			$settings = get_option( 'woocommerce_paidy_settings', array() );
-			$enabled  = is_array( $settings ) && isset( $settings['enabled'] ) ? $settings['enabled'] : 'no';
-			if ( 'yes' !== $enabled && jp4wc_has_orders_in_last_5_days() ) {
-				delete_option( 'paidy_do_activation_redirect' );
-				wp_safe_redirect( admin_url( 'admin.php?page=wc-admin&path=%2Fpaidy-on-boarding' ) );
-				exit;
-			}
+		if ( ! get_option( 'paidy_do_activation_redirect', false ) ) {
+			return;
+		}
+		// admin_init also runs for AJAX (a shopper's included), admin-post.php and form
+		// posts, whose work a redirect would drop: keep the flag for an admin page a
+		// store manager opens.
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
+		if ( 'get' !== $method || wp_doing_ajax() || ( isset( $GLOBALS['pagenow'] ) && 'admin-post.php' === $GLOBALS['pagenow'] ) || is_network_admin() || isset( $_GET['activate-multi'] ) || ! current_user_can( 'manage_woocommerce' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only tells a bulk activation apart, as WooCommerce does for its own redirect.
+			return;
+		}
+		delete_option( 'paidy_do_activation_redirect' );
+		// Read the setting rather than create a gateway, whose constructor adds its hooks again.
+		$settings = get_option( 'woocommerce_paidy_settings', array() );
+		$enabled  = is_array( $settings ) && isset( $settings['enabled'] ) ? $settings['enabled'] : 'no';
+		if ( 'yes' !== $enabled && jp4wc_has_orders_in_last_5_days() ) {
+			wp_safe_redirect( admin_url( 'admin.php?page=wc-admin&path=%2Fpaidy-on-boarding' ) );
+			exit;
 		}
 	}
 

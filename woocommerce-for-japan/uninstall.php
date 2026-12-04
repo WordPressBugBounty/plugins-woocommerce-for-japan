@@ -36,6 +36,22 @@ wp_clear_scheduled_hook( 'wc4jp_tracker_send_event' );
 delete_option( 'wc4jp-tracking' );
 delete_option( 'jp4wc_tracker_last_send' );
 
+// Left behind by the promotional notice and the PayPal notice, removed in 3.3.0: on every site.
+require_once __DIR__ . '/includes/admin/class-jp4wc-admin-notices.php';
+JP4WC_Admin_Notices::uninstall();
+
+// The settings screen's "Recommended" box: its setting and install time on every site, and closed items.
+require_once __DIR__ . '/includes/admin/class-jp4wc-recommendations.php';
+JP4WC_Recommendations::uninstall();
+
+// The "1,000円" display setting on every site. WooCommerce's currency position keeps the store's own value.
+require_once __DIR__ . '/includes/class-jp4wc-yen-suffix.php';
+JP4WC_Yen_Suffix::uninstall();
+
+// The Payment tab's "Apply for Paidy" card: its state on every site.
+require_once __DIR__ . '/includes/admin/class-jp4wc-paidy-card.php';
+JP4WC_Paidy_Card::uninstall();
+
 // The security check: its WP-Cron events, options and downloaded files on every site, and closed notices.
 require_once __DIR__ . '/includes/admin/class-jp4wc-security-notice.php';
 JP4WC_Security_Feed::uninstall();

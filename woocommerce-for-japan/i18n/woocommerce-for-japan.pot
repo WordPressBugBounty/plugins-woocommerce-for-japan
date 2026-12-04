@@ -54,22 +54,6 @@ msgstr ""
 msgid "Thank you for installing with Japanized for WooCommerce."
 msgstr ""
 
-#: includes/admin/class-jp4wc-admin-notices.php:228
-msgid "【Important Notice】PayPal Integration Removal"
-msgstr ""
-
-#: includes/admin/class-jp4wc-admin-notices.php:230
-msgid "Starting with updates from February 2026, PayPal payment gateway will be removed from the Japanized for WooCommerce plugin."
-msgstr ""
-
-#: includes/admin/class-jp4wc-admin-notices.php:231
-msgid "If you are currently using PayPal, please consider installing the official PayPal plugin or using an alternative payment method."
-msgstr ""
-
-#: includes/admin/class-jp4wc-admin-notices.php:232
-msgid "Please prepare for this change before the update."
-msgstr ""
-
 #: includes/admin/class-jp4wc-admin-php-notice.php:34
 msgid "[Immediate response recommended]PHP Version notice!"
 msgstr ""
@@ -1455,12 +1439,6 @@ msgstr ""
 msgid "Paidy is in live mode however your test keys may not be valid. Live keys start with pk_live and sk_live. Please go to your settings and, <a href=\"%s\">set your Paidy account keys</a>."
 msgstr ""
 
-#. translators: 1) Paidy PR link
-#: includes/gateways/paidy/class-wc-paidy-admin-notices.php:143
-#, php-format
-msgid "Paidy payment is a monthly postpaid payment that is adopted by Amazon and Yodobashi Camera. <a href=\"%s\">Click here for details.</a>"
-msgstr ""
-
 #: includes/gateways/paidy/class-wc-paidy-admin-notices.php:156
 #: includes/gateways/paidy/class-wc-paidy-apply-admin-dashboard.php:101
 msgid "Action failed. Please refresh the page and retry."
@@ -1808,6 +1786,18 @@ msgstr ""
 
 #: woocommerce-for-japan.php:245
 msgid "Japanized for WooCommerce is enabled but not effective. It requires WooCommerce in order to work."
+msgstr ""
+
+#: woocommerce-for-japan.php:288
+msgid "Documentation"
+msgstr ""
+
+#: woocommerce-for-japan.php:289
+msgid "Support"
+msgstr ""
+
+#: woocommerce-for-japan.php:292
+msgid "PRO version"
 msgstr ""
 
 #: assets/js/build/admin/settings.js:1
@@ -2373,6 +2363,58 @@ msgstr ""
 
 #: assets/js/build/admin/settings.js:1
 msgid "Counting…"
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+#: assets/js/build/admin/settings.js:23
+msgctxt "settings screen box"
+msgid "Recommended"
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "Hide recommendations"
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "Stops the box at the top of this screen that suggests a paid plugin or service of the plugin author. The suggestion is chosen from data on this site only, and nothing is sent."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "Offer Paidy at checkout"
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "With Paidy, customers pay for their purchases together the following month, using only an email address and a mobile phone number. You can apply and set it up from this plugin."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "Apply for Paidy"
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgctxt "Paidy card"
+msgid "Later"
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgctxt "Paidy card"
+msgid "Don't show again"
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "Price Display Setting"
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "Show yen amounts as \"1,000円\""
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "Puts 円 after amounts in Japanese yen instead of ¥ before them, in the store, in emails and in the admin. While this is on, the currency position setting of WooCommerce is not used for yen."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "The store currency is not Japanese yen. This setting changes only amounts in Japanese yen."
 msgstr ""
 
 #. translators: 1: revenue band code, 2: its label, 3: order band code, 4: its label
@@ -3057,6 +3099,7 @@ msgstr ""
 msgid "The re-check has not finished yet. It runs with WP-Cron, so reload this page later to see the results."
 msgstr ""
 
+#: woocommerce-for-japan.php:262
 #: assets/js/build/admin/settings.js:18
 msgid "Settings"
 msgstr ""
@@ -3123,6 +3166,39 @@ msgstr ""
 
 #: assets/js/build/admin/settings.js:23
 msgid "For visitors who are not logged in, author pages (?author= links included) answer \"not found\", author links lead to the home page, and the users sitemap, comment classes and oEmbed leave user names out. For everyone, a failed login on the WordPress and WooCommerce forms, a lost password request and a wrong application password in the REST API get the same answer whether the user exists or not. Logged-in users see the site as before. Turn it off if your theme shows author pages. A display name that is the same as the user name still shows it: change the display name on the user's profile."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:23
+msgid "Paid plugin by Artisan Workshop LLC"
+msgstr ""
+
+#: assets/js/build/admin/settings.js:23
+msgid "Add tiered cash on delivery fees, shipping data export for Yamato Transport B2, shipment tracking, postcode autofill in the Checkout block, scheduled plugin updates and more."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:23
+msgid "View the PRO version"
+msgstr ""
+
+#: assets/js/build/admin/settings.js:23
+msgid "Paid service by Shinobiashi Inc."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:23
+msgctxt "service name"
+msgid "omotegae"
+msgstr ""
+
+#: assets/js/build/admin/settings.js:23
+msgid "Gives your store a new look while its products and orders stay as they are. Three design proposals are free."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:23
+msgid "View omotegae"
+msgstr ""
+
+#: assets/js/build/admin/settings.js:23
+msgid "Dismiss this recommendation"
 msgstr ""
 
 #: assets/js/build/admin/settings.js:18
@@ -3195,18 +3271,6 @@ msgstr ""
 
 #: assets/js/build/admin/settings.js:18
 msgid "Japanized for WooCommerce Settings"
-msgstr ""
-
-#: assets/js/build/admin/settings.js:18
-msgid "For those who are having trouble with WooCommerce"
-msgstr ""
-
-#: assets/js/build/admin/settings.js:18
-msgid "We are currently offering 30-minute paid Zoom consultations. A professional from Woo Agency will assess your current situation and suggest the best course of action."
-msgstr ""
-
-#: assets/js/build/admin/settings.js:18
-msgid "有料相談に申し込む"
 msgstr ""
 
 #: assets/js/build/blocks/delivery-block-editor.js:1
@@ -3760,4 +3824,10 @@ msgstr ""
 
 #: includes/class-jp4wc-security-hardening.php:413
 msgid "The username, email address or password is incorrect."
+msgstr ""
+
+#. translators: 1: URL of the General tab of Japanized for WooCommerce, 2: currency position stored in WooCommerce, such as "Left".
+#: includes/class-jp4wc-yen-suffix.php:295
+#, php-format
+msgid "Amounts in Japanese yen are shown as \"1,000円\" by the <a href=\"%1$s\">setting of Japanized for WooCommerce</a>, so this setting is not used for them. Turning that setting off brings back the position saved here: %2$s."
 msgstr ""

@@ -5,7 +5,7 @@ Tags: woocommerce, ecommerce, e-commerce, Japanese
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 3.2.1
+Stable tag: 3.3.0
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -45,6 +45,10 @@ Works smoothly with WooCommerce core features and popular extensions. Fully comp
 * Auto-fill address from postal code using Yahoo! API integration
 * Company name field support
 
+**Price Display**
+* Amounts in Japanese yen shown as "1,000円" instead of "¥1,000" (off by default), in the store, the Cart and Checkout blocks, emails and the admin
+* WooCommerce's currency position setting is kept as it is, so turning this off brings it back
+
 **Shipping & Delivery**
 * Delivery date and time selection at checkout
 * Delivery time slot management
@@ -78,12 +82,34 @@ Works smoothly with WooCommerce core features and popular extensions. Fully comp
 **Additional Features**
 * Email template optimization for Japanese format
 * Address validation for Japanese postal codes
-* Affiliate integration (A8.net, Access Trade, Value Commerce)
+* Affiliate integration (A8.net, felmat)
 * WooCommerce Blocks compatibility
+
+**Recommendations**
+* The top of the settings screen shows one suggestion at a time for a paid plugin or service of the plugin's author: wc4jp-pro.work (Artisan Workshop LLC) and shinobiashi.ai (Shinobiashi Inc.) are both run by the author of this plugin
+* It shows only to store managers whose admin is in Japanese, from 7 days after the first install, is chosen from data on the site only (whether JP4WC PRO is active, whether the theme is a block theme and whether there are recent orders) and sends nothing; a suggestion that is closed does not come back
+* Besides "Documentation" and "Support", the plugin's row on the Plugins screen links to JP4WC PRO ("PRO version") while JP4WC PRO is not active, for store managers whose admin is in Japanese, from the first day; this link cannot be closed, and closing the suggestion does not remove it
+* "Hide recommendations" in the General tab turns off both the suggestion and the "PRO version" link
+* Links to these sites that suggest something carry campaign parameters (`utm_source`, `utm_medium`, `utm_campaign`, `utm_content`) that name only the place of the link and the item, never the site, the store or the user
+* The card on the Payment tab that suggests applying for Paidy shows while Paidy is not enabled, the store sells in yen, has not applied and does not take Paidy through Paygent, in every admin language and without the 7-day wait, and "Hide recommendations" does not turn it off: "Later" hides it until an update at least 180 days later, which shows it once more only when the store has a paid order in the last 30 days, and "Don't show again" hides it for good
 
 Note: Paidy Checkout is also available as a standalone payment plugin.
 
 [youtube https://www.youtube.com/watch?v=mPYlDDuGzis]
+
+= Japanized for WooCommerce PRO (paid add-on) =
+
+Every feature of this plugin is free and needs no license key. For stores that want to save more time on daily shipping and payment work, the author of this plugin also sells [Japanized for WooCommerce PRO](https://wc4jp-pro.work/product/jp4wc-pro/), a separate add-on (GPLv3) that runs on top of this plugin and adds:
+
+* COD fees in tiers by order amount, including a progressive method like the rate tables of carriers
+* Delivery company and tracking number on orders, with a tracking link on the order page and in emails (Yamato Transport, Sagawa Express and Japan Post)
+* Yamato Transport B2 Cloud: export orders to the B2 format and import tracking numbers in bulk
+* Postal code auto-fill (with your Google Maps Geocoding API key) and noshi (熨斗) selection in the Checkout block
+* Conversion tracking for ChatGPT Ads
+* Scheduled updates of the plugins and themes you choose, kept off Japanese national holidays and your closed days, with notifications by email, Slack, Discord or Chatwork
+* Your own coming soon page
+
+PRO is sold on wc4jp-pro.work, not on WordPress.org, and questions about it go there; the WordPress.org support forum is for this free plugin.
 
 = External Services =
 
@@ -92,7 +118,6 @@ This plugin connects to the following third-party services:
 * **Yahoo! Japan Web API** (yahoo.co.jp) — used by the postal-code auto-fill feature to look up a Japanese address from a postal code entered at checkout. The postal code is sent to Yahoo! Japan's address lookup API whenever a customer uses this feature; it uses a merchant-configured Application ID (Japan Settings → Address Form) if one is set, and a bundled shared ID otherwise, so it is active whenever the postal-code auto-fill feature itself is used, not only once an ID is configured. See Yahoo! Japan's own site for their terms of service and privacy policy.
 * **Paidy payment API** (api.paidy.com) — used by the Paidy (Buy Now, Pay Later) payment gateway to process and verify payments. Only active when the Paidy gateway is enabled. See Paidy's own site for their terms of service and privacy policy.
 * **Artisan Workshop Paidy onboarding intermediary** (paidy.artws.info) — used only while applying for a Paidy merchant account through this plugin's setup wizard (available even before the gateway is enabled, since onboarding is how it becomes eligible to be enabled). Submitting the application form sends the store's site name and URL, the merchant's contact details (email, phone), the representative's name and date of birth, the submitted screening survey answers, and a site-specific verification hash, to this Artisan Workshop-operated intermediary, which relays the application to Paidy and later delivers the issued API credentials back to the site.
-* **Artisan Workshop promotion service** (wc.artws.info) — the plugin's own first-party service. It is contacted automatically (no setting to disable it) to fetch promotional notice content shown in the WordPress admin dashboard to users who can manage WooCommerce, on stores with at least one order placed in the last 5 days. No order, customer, or site-configuration data is sent or received beyond the request itself.
 * **Artisan Workshop vulnerability feed** (wc.artws.info) — used by the security check (WooCommerce → JP4WC Settings → Security), which is on by default, including on sites updated from an earlier version. Shortly after the plugin is installed or updated, and then once a day, WP-Cron downloads the list of known vulnerabilities in WordPress plugins, themes and core from `https://wc.artws.info/feed/v1/` (data from Wordfence Intelligence) and compares it with the installed software on the site itself; "Re-check now" on the Security tab also downloads it at once when no list is stored yet. The requests are plain downloads: they carry only a User-Agent header with the versions of this plugin, WordPress, WooCommerce and PHP, and like any request they reveal the server's IP address. These downloads do not send the site URL, the list of installed plugins and themes or the results of the check (only the free security check below sends them, after consent); the other checks on the Security tab run on the site and send requests only to the site's own address. Turning the security check off on the Security tab stops the requests and deletes the downloaded data and the results. Terms of use: https://wc.artws.info/security-assessment-term/ Privacy policy: https://wc.artws.info/privacy-policy/
 * **Artisan Workshop free security check** (wc.artws.info, operated by 職人工房 合同会社) — optional, and nothing is sent until it is used. Only when a store manager agrees to the terms of use and the privacy policy on the Security tab and clicks "Agree and run the check" (later "Run the check again"), the plugin sends `POST https://wc.artws.info/wp-json/artws-sec/v1/scan` with: `schema_version`, `site_url` (the site address), `wp_ver`, `wc_ver`, `php_ver` and `jp4wc_ver` (the versions of WordPress, WooCommerce, PHP and this plugin), `locale`, `software` (the `type`, `slug`, `version` and `active` state of every installed plugin and theme), `local_findings` (the `check_id` and `status` of each check on the Security tab, never the settings behind them), `consent_version` and, only when a separate box is ticked (off by default, offered only to stores in Japanese yen), `revenue_band` and `order_band` (the revenue and the number of paid orders of the last 12 months as band codes, never the amounts). The consent screen shows every value before it is sent. The administrator's e-mail address, customer data, order amounts, API keys, the contents of wp-config.php and server paths are not sent. The response is a report shown on the Security tab and, on the first check, a site identification token issued by wc.artws.info, which the plugin keeps without showing it and sends with later checks and with the deletion. wc.artws.info keeps the data for 180 days. It uses the data to make the report, to improve the service, for security information on wc.artws.info (aggregated so that no site can be identified) and, through staff of 職人工房 合同会社 looking at each registration, to answer inquiries, investigate problems, confirm deletion requests and review the priority of measures for the size of the store. The bands are used only to show that priority in the report, to improve the service, for the aggregated security information and for the staff check. The data and the reports are never used for sales or advertising. "Delete check data" on the Security tab removes the consent, the token and the report from the site and, when the site holds a token issued for its current address, sends `DELETE https://wc.artws.info/wp-json/artws-sec/v1/site` with it and the current site address (`site_url`) when that address is a valid http or https URL, so that wc.artws.info can refuse a token that was copied to another site, such as a staging copy; deleting the plugin from the Plugins screen does the same. Nothing is sent by WP-Cron. Terms of use: https://wc.artws.info/security-assessment-term/ Privacy policy: https://wc.artws.info/privacy-policy/
 
@@ -117,11 +142,11 @@ The manual installation method involves downloading and uploading our plugin to 
 
 == Screenshots ==
 
-1. General Settings - Configure name reading (Yomigana) fields, address display options, and honorific titles.
+1. General Settings - Configure name reading (Yomigana) fields, honorific titles, Classic Checkout options, showing yen amounts as "1,000円", the address fields to hide for virtual products, and hiding recommendations.
 2. Shipment Settings - Set up delivery date designation, delivery time zones, holidays, and shipping notification options.
 3. Payment Settings - Enable and configure Japanese payment methods including bank transfer, postal transfer, pay at store, and extra charge settings.
 4. Law Settings - Configure Specified Commercial Transaction Law (特定商取引法) information including shop name, company details, owner information, and legal notices.
-5. Affiliate Settings - Set up affiliate tracking for Japanese affiliate networks including A8.net, Felmat (ValueCommerce), and Access Trade.
+5. Affiliate Settings - Set up affiliate tracking for the Japanese affiliate networks A8.net and felmat.
 6. Checkout Block - WooCommerce Blocks checkout page displaying Japanese address format, name reading fields, and delivery date/time selection.
 7. Classic Checkout - Traditional WooCommerce checkout page with Japanese localization features including address fields and delivery options.
 8. Security - Check installed plugins, themes and WordPress against known vulnerabilities, see a score for each of the four requirements of the Credit Card Security Guidelines with the items that need action and how to fix them, turn on the login attempt limiter and the hardening options, and see what uses XML-RPC.
@@ -152,6 +177,10 @@ Yes, absolutely! All features are modular and can be enabled or disabled individ
 
 Yes, the plugin is compatible with WPML and other multilingual plugins. It automatically detects the language and adjusts features accordingly. Japanese-specific features are only applied when the site language is set to Japanese.
 
+= How do I show prices as "1,000円" instead of "¥1,000"? =
+
+Turn on **Show yen amounts as "1,000円"** in WooCommerce → JP4WC Settings → General Settings → Price Display Setting. It changes amounts in Japanese yen wherever WooCommerce shows them: the shop, the Cart and Checkout blocks, emails and the admin. While it is on, the currency position on WooCommerce's General settings is not used for yen, and it cannot be changed there while the store currency is Japanese yen; turning the setting off brings back the position saved there. Developers can change the symbol with the `jp4wc_yen_suffix_symbol` filter.
+
 = How do I set up delivery date and time selection? =
 
 Go to WooCommerce → Settings → Japan Settings → Delivery Date. You can configure available delivery times, set holidays, exclude specific days of the week, and customize the delivery date display format.
@@ -166,9 +195,16 @@ For support, please visit the [plugin support forum](https://wordpress.org/suppo
 
 = Is this plugin free? =
 
-Yes, Japanized for WooCommerce is completely free and open source under the GPLv3 license.
+Yes, Japanized for WooCommerce is completely free and open source under the GPLv3 license, and none of its features is locked behind a license key or a paid upgrade. Japanized for WooCommerce PRO is a separate paid add-on by the same author for stores that want more (see "Japanized for WooCommerce PRO (paid add-on)" in the Description).
 
 == Changelog ==
+
+= 3.3.0 - 2026-12-02 =
+* **Added** - An option on the General tab to show amounts in Japanese yen as "1,000円" instead of "¥1,000" (off by default). It applies wherever WooCommerce shows prices: the shop, the Cart and Checkout blocks, e-mails and the admin. While it is on and the store currency is Japanese yen, WooCommerce's "Currency position" is not used for yen and cannot be changed; turning it off brings back the saved position. The symbol can be changed with the `jp4wc_yen_suffix_symbol` filter (#344)
+* **Added** - A "Recommended" box above the tabs of the settings screen that suggests one paid plugin or service of the plugin author that fits the store (JP4WC PRO, or omotegae for a store with a classic theme and recent orders). It is chosen from data on the site only and sends nothing. It shows only to users who manage WooCommerce and use the admin in Japanese, not during the first 7 days after the first install and not for 30 days after it is closed; a closed suggestion does not come back, and "Hide recommendations" on the General tab turns it off. The paid consultation link at the bottom of the settings screen was removed (#349)
+* **Added** - "Settings", "Documentation" and "Support" links in the plugin's row on the Plugins screen, and a "PRO version" link for users who manage WooCommerce and use the admin in Japanese while JP4WC PRO is not active ("Hide recommendations" turns it off) (#351)
+* **Changed** - The Paidy application wizard now opens automatically only once, after the first install, instead of after every update, and only on an admin page opened by a user who manages WooCommerce. Stores that do not use Paidy see an "Apply for Paidy" card at the top of the Payment tab instead, which can be put off ("Later"; it comes back once after 180 days when the store has recent orders) or dismissed for good. The Paidy notice on every admin page was removed (#350)
+* **Removed** - The promotional notice shown on every admin page and the ended PayPal notice. The plugin no longer fetches notice content from wc.artws.info; it connects there only for the vulnerability feed and the free security check described under External Services (#348)
 
 = 3.2.1 - 2026-11-29 =
 * **Changed** - The security check's admin notice is now short and shows how severe the findings are at a glance: one line with the number of known vulnerabilities, a badge for each severity and a button to the Security tab, then one closed row each for WordPress, plugins and themes with the highest severity, the number of affected items and how many have no fix yet. Opening a row lists the affected versions and links to each vulnerability record. When a Critical vulnerability is found, the notice says "Act now" and the row with it is highlighted. A notice closed before the update stays closed until the findings change (#340)
@@ -216,6 +252,9 @@ Yes, Japanized for WooCommerce is completely free and open source under the GPLv
 [View complete changelog](https://wc.artws.info/doc/detail-woocommerce-for-japan/wc4jp-change-log/)
 
 == Upgrade Notice ==
+
+= 3.3.0 =
+3.3.0 removes the promotional notice on every admin page and no longer fetches its content from wc.artws.info. The settings screen shows one recommendation chosen from data on the site instead, which you can turn off on the General tab.
 
 = 3.0.2 =
 3.0.2 follows the revised terms of use and privacy policy of the free security check, in force from 2026-11-05. If you used the free check, read them and agree again on the Security tab to run it again. The daily vulnerability check keeps running as before.
