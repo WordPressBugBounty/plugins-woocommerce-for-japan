@@ -5,7 +5,7 @@ Tags: woocommerce, ecommerce, e-commerce, Japanese
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 3.3.0
+Stable tag: 3.4.0
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -86,10 +86,11 @@ Works smoothly with WooCommerce core features and popular extensions. Fully comp
 * WooCommerce Blocks compatibility
 
 **Recommendations**
-* The top of the settings screen shows one suggestion at a time for a paid plugin or service of the plugin's author: wc4jp-pro.work (Artisan Workshop LLC) and shinobiashi.ai (Shinobiashi Inc.) are both run by the author of this plugin
-* It shows only to store managers whose admin is in Japanese, from 7 days after the first install, is chosen from data on the site only (whether JP4WC PRO is active, whether the theme is a block theme and whether there are recent orders) and sends nothing; a suggestion that is closed does not come back
-* Besides "Documentation" and "Support", the plugin's row on the Plugins screen links to JP4WC PRO ("PRO version") while JP4WC PRO is not active, for store managers whose admin is in Japanese, from the first day; this link cannot be closed, and closing the suggestion does not remove it
-* "Hide recommendations" in the General tab turns off both the suggestion and the "PRO version" link
+* The top of the settings screen shows one suggestion at a time for a paid plugin or service of the plugin's author, linking to wc4jp-pro.work (Artisan Workshop LLC) or shinobiashi.ai (Shinobiashi Inc.)
+* It shows only to store managers whose admin is in Japanese, from 7 days after the first install, is chosen from data on the site only (which plugins are active, the WordPress and WooCommerce versions, whether the theme is a block theme and whether there are recent orders) and sends nothing; a closed suggestion does not come back
+* The plugin's row on the Plugins screen also links to JP4WC PRO ("PRO version") while it is not active, for store managers whose admin is in Japanese, from the first day; this link cannot be closed
+* One line can point to a paid option beside a related setting, for store managers whose admin is in Japanese, from the first day: the tiered COD fees of JP4WC PRO on the Payment tab while cash on delivery is enabled, and its Yamato Transport B2 Cloud export and tracking numbers on the Shipment tab while the delivery date or time is on; on the Security tab, after a check run on the site needs action (never from the report of the free check), its scheduled updates beside the automatic updates check and a maintenance service of Artisan Workshop LLC at the bottom. JP4WC PRO lines show only while it is not active, and showing a line sends nothing
+* "Hide recommendations" in the General tab turns off the suggestion, the "PRO version" link and these lines
 * Links to these sites that suggest something carry campaign parameters (`utm_source`, `utm_medium`, `utm_campaign`, `utm_content`) that name only the place of the link and the item, never the site, the store or the user
 * The card on the Payment tab that suggests applying for Paidy shows while Paidy is not enabled, the store sells in yen, has not applied and does not take Paidy through Paygent, in every admin language and without the 7-day wait, and "Hide recommendations" does not turn it off: "Later" hides it until an update at least 180 days later, which shows it once more only when the store has a paid order in the last 30 days, and "Don't show again" hides it for good
 
@@ -198,6 +199,12 @@ For support, please visit the [plugin support forum](https://wordpress.org/suppo
 Yes, Japanized for WooCommerce is completely free and open source under the GPLv3 license, and none of its features is locked behind a license key or a paid upgrade. Japanized for WooCommerce PRO is a separate paid add-on by the same author for stores that want more (see "Japanized for WooCommerce PRO (paid add-on)" in the Description).
 
 == Changelog ==
+
+= 3.4.0 - 2026-12-04 =
+* **Added** - On the Security tab, a one-line pointer to a paid option of the plugin author beside checks that need action: after the "How to fix" text of the automatic updates check, the scheduled updates of JP4WC PRO (while JP4WC PRO is not active), and at the bottom of the tab, the maintenance service "Security for WooCommerce" (while any check fails). The lines are fixed text chosen from the check results on the site only, send nothing and are not part of the free security check. They show only to users who manage WooCommerce and use the admin in Japanese, and "Hide recommendations" on the General tab turns them off (#352)
+* **Added** - On the Payment and Shipment tabs, a one-line pointer to a related feature of JP4WC PRO when the store uses the matching feature: its tiered COD fees after the COD fee settings while cash on delivery is enabled, and its Yamato Transport B2 Cloud export and tracking numbers after the delivery time settings while the delivery date or time is on. The lines are chosen from the settings of the site only and send nothing. They show only to users who manage WooCommerce and use the admin in Japanese while JP4WC PRO is not active, and "Hide recommendations" on the General tab turns them off (#353)
+* **Added** - The "Recommended" box above the tabs of the settings screen can also suggest Token Expiry Notifier (for a store with WooCommerce Subscriptions that does not use it), Japanized Documents for PDF Invoices & Packing Slips (for a store on PDF Invoices & Packing Slips 6.x, WordPress 7.0 or later and WooCommerce 10.0 or later that does not use it) and a consultation on building and maintaining the store (for a store with recent orders). As before, it shows one suggestion at a time, chosen from data on the site only, and sends nothing (#354)
+* **Changed** - The JP4WC PRO notice under the postcode setting of the General tab is no longer shown while JP4WC PRO is active (#353)
 
 = 3.3.0 - 2026-12-02 =
 * **Added** - An option on the General tab to show amounts in Japanese yen as "1,000円" instead of "¥1,000" (off by default). It applies wherever WooCommerce shows prices: the shop, the Cart and Checkout blocks, e-mails and the admin. While it is on and the store currency is Japanese yen, WooCommerce's "Currency position" is not used for yen and cannot be changed; turning it off brings back the saved position. The symbol can be changed with the `jp4wc_yen_suffix_symbol` filter (#344)
