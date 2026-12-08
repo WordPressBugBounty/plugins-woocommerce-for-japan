@@ -34,6 +34,45 @@ class JP4WC_Delivery_Blocks_Integration implements IntegrationInterface {
 	private $fields_registered = false;
 
 	/**
+	 * The current time, for tests only: null in production, where
+	 * get_today_by_deadline() reads current_datetime().
+	 *
+	 * @since 3.4.1
+	 *
+	 * @var DateTimeImmutable|null
+	 */
+	private static $now = null;
+
+	/**
+	 * The WooCommerce version, for tests only: null in production, where
+	 * fields_can_be_hidden() reads WC_VERSION.
+	 *
+	 * @since 3.4.1
+	 *
+	 * @var string|null
+	 */
+	private static $wc_version = null;
+
+	/**
+	 * The first WooCommerce version whose additional checkout fields take a
+	 * condition (JSON Schema) for `hidden`, evaluated by the Store API and by
+	 * the Checkout block.
+	 *
+	 * @since 3.4.1
+	 */
+	private const CONDITIONAL_FIELDS_WC_VERSION = '9.9.0';
+
+	/**
+	 * The order meta keys WooCommerce saves the delivery fields under.
+	 *
+	 * @since 3.4.1
+	 */
+	private const ORDER_META_KEYS = array(
+		'_wc_other/jp4wc/delivery-date',
+		'_wc_other/jp4wc/delivery-time',
+	);
+
+	/**
 	 * The name of the integration.
 	 *
 	 * @return string
@@ -136,6 +175,10 @@ class JP4WC_Delivery_Blocks_Integration implements IntegrationInterface {
 		$time_zones                = $this->get_time_zone_options();
 		$delivery_time_placeholder = $this->get_unspecified_time_label();
 
+		// Hide both fields when the cart needs no shipping (#370).
+		$hidden     = $this->fields_can_be_hidden() ? $this->hidden_without_shipping() : null;
+		$registered = false;
+
 		// Register delivery date field as select.
 		if ( get_option( 'wc4jp-delivery-date' ) && ! empty( $delivery_dates ) ) {
 			$date_required = get_option( 'wc4jp-delivery-date-required' ) === '1';
@@ -155,8 +198,12 @@ class JP4WC_Delivery_Blocks_Integration implements IntegrationInterface {
 				$date_args['placeholder'] = $delivery_date_placeholder;
 				$date_args['default']     = '';
 			}
+			if ( null !== $hidden ) {
+				$date_args['hidden'] = $hidden;
+			}
 			try {
 				woocommerce_register_additional_checkout_field( $date_args );
+				$registered = true;
 			} catch ( \Exception $e ) {
 				$this->log_info( 'ERROR registering delivery date field: ' . $e->getMessage() );
 			}
@@ -181,8 +228,12 @@ class JP4WC_Delivery_Blocks_Integration implements IntegrationInterface {
 				$time_args['placeholder'] = $delivery_time_placeholder;
 				$time_args['default']     = '';
 			}
+			if ( null !== $hidden ) {
+				$time_args['hidden'] = $hidden;
+			}
 			try {
 				woocommerce_register_additional_checkout_field( $time_args );
+				$registered = true;
 			} catch ( \Exception $e ) {
 				$this->log_info( 'ERROR registering delivery time field: ' . $e->getMessage() );
 			}
@@ -190,8 +241,103 @@ class JP4WC_Delivery_Blocks_Integration implements IntegrationInterface {
 			$this->log_debug( 'Delivery time field NOT registered. Option: ' . get_option( 'wc4jp-delivery-time-zone' ) . ', Zones: ' . count( $time_zones ) );
 		}
 
+		// Keep a hidden field's value out of the order (#370).
+		if ( null !== $hidden && $registered ) {
+			add_action( 'woocommerce_store_api_checkout_update_order_from_request', array( __CLASS__, 'clear_hidden_fields_from_order' ), 10, 2 );
+		}
+
 		// Flag already set at the beginning of this method.
 		$this->fields_registered = true;
+	}
+
+	/**
+	 * Whether the delivery fields can be hidden for a cart that needs no
+	 * shipping.
+	 *
+	 * WooCommerce 9.9 added conditions (JSON Schema) to `hidden` and
+	 * `required`. Earlier versions must not get one: they do not check
+	 * `hidden` (9.8 took conditions only under an experimental `rules` key),
+	 * so an array there could hide the field in the Checkout block for every
+	 * cart. With those versions the fields show as they always did.
+	 *
+	 * @since 3.4.1
+	 *
+	 * @return bool
+	 */
+	private function fields_can_be_hidden() {
+		$version = null !== self::$wc_version ? self::$wc_version : ( defined( 'WC_VERSION' ) ? WC_VERSION : '' );
+		return is_string( $version ) && '' !== $version && version_compare( $version, self::CONDITIONAL_FIELDS_WC_VERSION, '>=' );
+	}
+
+	/**
+	 * The condition that hides a delivery field: the cart needs no shipping.
+	 *
+	 * That is when the Checkout block shows no shipping address or options
+	 * (WC_Cart::needs_shipping(): only virtual products, shipping turned off
+	 * for the store, or no shipping method set up). The classic checkout
+	 * hides the fields only when every product is virtual.
+	 *
+	 * The condition starts at `cart`, the form every version from 9.9 reads
+	 * the same way: 9.9 always evaluates it as the `properties` of the
+	 * document, and 10.0 does so when it starts with `cart`, `checkout` or
+	 * `customer` (a full schema with `type` at the top is evaluated as it
+	 * is from 10.0, but is an invalid schema for 9.9, which then shows the
+	 * field). Every document carries `cart`, empty while the client loads,
+	 * and `needs_shipping` is required, so a cart without it fails the
+	 * condition and the field stays visible instead of hidden for every
+	 * cart. WooCommerce never requires a hidden field
+	 * (CheckoutFields::is_required_field()), so `required` stays a boolean.
+	 *
+	 * @since 3.4.1
+	 *
+	 * @return array JSON Schema properties evaluated against WooCommerce's checkout document.
+	 */
+	private function hidden_without_shipping() {
+		return array(
+			'cart' => array(
+				'type'       => 'object',
+				'required'   => array( 'needs_shipping' ),
+				'properties' => array(
+					'needs_shipping' => array( 'const' => false ),
+				),
+			),
+		);
+	}
+
+	/**
+	 * Remove the delivery fields from an order whose cart needs no shipping.
+	 *
+	 * The Checkout block keeps a value chosen while the cart needed shipping
+	 * and still posts it once the field is hidden, and WooCommerce saves the
+	 * values of hidden fields unless its experimental blocks are turned on
+	 * (CheckoutTrait::resolve_and_persist_additional_fields()), so an order
+	 * of a PDF alone would carry a delivery date. This action runs after
+	 * WooCommerce saved the fields and before it saves the order.
+	 *
+	 * Only for the checkout route: the order payment route (/checkout/<id>)
+	 * fires the same action with a cart that has nothing to do with the
+	 * order. The cart test is the one the hidden condition reads, since
+	 * WooCommerce takes cart.needs_shipping from WC_Cart::needs_shipping().
+	 *
+	 * @since 3.4.1
+	 *
+	 * @param WC_Order        $order   Order object.
+	 * @param WP_REST_Request $request Request object.
+	 */
+	public static function clear_hidden_fields_from_order( $order, $request ) {
+		if ( ! $order instanceof WC_Order || ! $request instanceof WP_REST_Request ) {
+			return;
+		}
+		// Both Store API namespaces, in any case, as WordPress matches routes.
+		if ( ! preg_match( '#^/wc/store(?:/v1)?/checkout/?$#iD', $request->get_route() ) ) {
+			return;
+		}
+		if ( ! function_exists( 'WC' ) || ! WC()->cart || WC()->cart->needs_shipping() ) {
+			return;
+		}
+		foreach ( self::ORDER_META_KEYS as $key ) {
+			$order->delete_meta_data( $key );
+		}
 	}
 
 	/**
@@ -274,17 +420,16 @@ class JP4WC_Delivery_Blocks_Integration implements IntegrationInterface {
 		// so WooCommerce renders it as the pre-selected first option with value ''.
 
 		// Get delivery settings.
-		$delivery_deadline  = get_option( 'wc4jp-delivery-deadline' );
-		$start_date_offset  = get_option( 'wc4jp-start-date' ) ? get_option( 'wc4jp-start-date' ) : 0;
-		$reception_period   = get_option( 'wc4jp-reception-period' ) ? get_option( 'wc4jp-reception-period' ) : 7;
-		$holiday_start_date = get_option( 'wc4jp-holiday-start-date' );
-		$holiday_end_date   = get_option( 'wc4jp-holiday-end-date' );
-		$show_day_of_week   = get_option( 'wc4jp-day-of-week' );
+		$delivery_deadline = get_option( 'wc4jp-delivery-deadline' );
+		$start_date_offset = max( 0, (int) get_option( 'wc4jp-start-date' ) );
+		$reception_period  = jp4wc_get_delivery_reception_period();
+		$holiday           = $this->get_holiday_term( get_option( 'wc4jp-holiday-start-date' ), get_option( 'wc4jp-holiday-end-date' ) );
+		$no_ship_weekdays  = $this->get_no_ship_weekdays();
+		$show_day_of_week  = get_option( 'wc4jp-day-of-week' );
 
 		// Calculate start date.
 		$today     = $this->get_today_by_deadline( $delivery_deadline );
-		$start_day = $this->get_delivery_start_day_by_holiday( $today, $holiday_start_date, $holiday_end_date );
-		$start_day = $this->get_earliest_shipping_date( $start_day );
+		$start_day = $this->get_first_shipping_day( $today, $holiday, $no_ship_weekdays );
 
 		if ( $start_date_offset > 0 ) {
 			$start_day = date_i18n( 'Y-m-d', strtotime( $start_day . ' +' . $start_date_offset . ' days' ) );
@@ -301,22 +446,25 @@ class JP4WC_Delivery_Blocks_Integration implements IntegrationInterface {
 			__( 'Sat', 'woocommerce-for-japan' ),
 		);
 
-				// Generate date options.
+		// Generate date options. The list ends where the reception period
+		// ends; the days that would ship in the holiday are left out.
 		for ( $i = 0; $i <= $reception_period; $i++ ) {
-			$timestamp    = strtotime( $start_day );
-			$value_date   = date_i18n( 'Y-m-d', $timestamp );
-			$display_date = date_i18n( __( 'Y/m/d', 'woocommerce-for-japan' ), $timestamp );
+			if ( ! $this->is_shipped_in_holiday( $start_day, $start_date_offset, $holiday, $no_ship_weekdays ) ) {
+				$timestamp    = strtotime( $start_day );
+				$value_date   = date_i18n( 'Y-m-d', $timestamp );
+				$display_date = date_i18n( __( 'Y/m/d', 'woocommerce-for-japan' ), $timestamp );
 
-			if ( $show_day_of_week ) {
-				$week_name = $week[ date_i18n( 'w', $timestamp ) ];
-				// translators: %s: The day of the week (e.g., Mon, Tue, Wed).
-				$display_date = $display_date . sprintf( __( '(%s)', 'woocommerce-for-japan' ), $week_name );
+				if ( $show_day_of_week ) {
+					$week_name = $week[ date_i18n( 'w', $timestamp ) ];
+					// translators: %s: The day of the week (e.g., Mon, Tue, Wed).
+					$display_date = $display_date . sprintf( __( '(%s)', 'woocommerce-for-japan' ), $week_name );
+				}
+
+				$options[] = array(
+					'value' => $value_date,
+					'label' => $display_date,
+				);
 			}
-
-			$options[] = array(
-				'value' => $value_date,
-				'label' => $display_date,
-			);
 
 			$start_day = date_i18n( 'Y-m-d', strtotime( $start_day . ' +1 day' ) );
 		}
@@ -390,77 +538,171 @@ class JP4WC_Delivery_Blocks_Integration implements IntegrationInterface {
 	/**
 	 * Calculate today based on delivery deadline.
 	 *
+	 * The deadline is a time of day in the site's time zone, so it is put on
+	 * the site's date and compared with the current time there, and the next
+	 * day is the site's next date. Until 3.4.1 the deadline was put on PHP's
+	 * date, which WordPress keeps in UTC: between 0:00 and 9:00 in Japan the
+	 * deadline then always looked passed, and the "next day" taken from the
+	 * UTC date was the site's today (#371).
+	 *
+	 * An empty or unreadable deadline counts as passed, as it always has.
+	 * This copy and JP4WC_Delivery::jp4wc_set_by_delivery_deadline() decide
+	 * the same way.
+	 *
 	 * @param string $delivery_deadline Delivery deadline time.
 	 * @return string Today's date in Y-m-d format.
 	 */
 	private function get_today_by_deadline( $delivery_deadline ) {
-		$now = date_i18n( 'Y-m-d H:i:s' );
-		if ( strtotime( $now ) > strtotime( $delivery_deadline ) ) {
-			return date_i18n( 'Y-m-d', strtotime( '+1 day' ) );
+		$timezone = wp_timezone();
+		$now      = ( null !== self::$now ? self::$now : current_datetime() )->setTimezone( $timezone );
+		$deadline = false;
+		if ( is_string( $delivery_deadline ) && '' !== trim( $delivery_deadline ) ) {
+			$deadline = date_create_immutable( $now->format( 'Y-m-d' ) . ' ' . trim( $delivery_deadline ), $timezone );
 		}
-		return date_i18n( 'Y-m-d' );
+		if ( false === $deadline || $now > $deadline ) {
+			// Midnight, not this time tomorrow: that time may not exist where
+			// daylight saving time starts late in the evening.
+			return $now->modify( 'tomorrow' )->format( 'Y-m-d' );
+		}
+		return $now->format( 'Y-m-d' );
 	}
 
 	/**
-	 * Calculate delivery start day considering holidays.
+	 * The holiday term (祝日期間) as its first and last day, or null.
 	 *
-	 * @param string $today             Today's date.
-	 * @param string $holiday_start_date Holiday start date.
-	 * @param string $holiday_end_date   Holiday end date.
-	 * @return string Delivery start date in Y-m-d format.
+	 * Both dates have to be readable, and the start date may not be after
+	 * the end date; anything else is no holiday. Until 3.4.1 the Checkout
+	 * block ignored a term with an empty date, while the classic checkout
+	 * read an empty or unreadable start date as a holiday until the end date
+	 * (#381).
+	 *
+	 * This copy and JP4WC_Delivery::get_holiday_term() decide the same way.
+	 *
+	 * @since 3.4.1
+	 *
+	 * @param mixed $start_date The saved holiday start date.
+	 * @param mixed $end_date   The saved holiday end date.
+	 * @return string[]|null The first and the last day of the holiday, Y-m-d.
 	 */
-	private function get_delivery_start_day_by_holiday( $today, $holiday_start_date, $holiday_end_date ) {
-		if (
-			! empty( $holiday_start_date ) &&
-			! empty( $holiday_end_date ) &&
-			strtotime( $today ) >= strtotime( $holiday_start_date ) &&
-			strtotime( $today ) <= strtotime( $holiday_end_date )
-		) {
-			return date_i18n( 'Y-m-d', strtotime( $holiday_end_date . ' +1 day' ) );
+	private function get_holiday_term( $start_date, $end_date ) {
+		$term = array();
+		foreach ( array( $start_date, $end_date ) as $date ) {
+			// date_create_immutable( '' ) would be the current time.
+			if ( ! is_string( $date ) || '' === trim( $date ) ) {
+				return null;
+			}
+			$day = date_create_immutable( trim( $date ), new DateTimeZone( 'UTC' ) );
+			if ( false === $day ) {
+				return null;
+			}
+			$term[] = $day->format( 'Y-m-d' );
 		}
-		return $today;
+		return $term[0] <= $term[1] ? $term : null;
 	}
 
 	/**
-	 * Get earliest shipping date considering prohibited shipping days.
+	 * The no-ship weekdays (未出荷曜日), 0 for Sunday to 6 for Saturday.
 	 *
-	 * @param string $start_date Starting date.
-	 * @return string Earliest shipping date in Y-m-d format.
+	 * All seven cannot be followed and count as none: until 3.4.1 the loop
+	 * that skipped them never ended.
+	 *
+	 * This copy and JP4WC_Delivery::get_no_ship_weekdays() decide the same way.
+	 *
+	 * @since 3.4.1
+	 *
+	 * @return int[]
 	 */
-	private function get_earliest_shipping_date( $start_date ) {
-		$weekday_options = array(
-			'0' => 'no-sun',
-			'1' => 'no-mon',
-			'2' => 'no-tue',
-			'3' => 'no-wed',
-			'4' => 'no-thu',
-			'5' => 'no-fri',
-			'6' => 'no-sat',
-		);
-
-		$no_ship_weekdays = array();
-		foreach ( $weekday_options as $key => $value ) {
-			if ( get_option( 'wc4jp-' . $value ) ) {
-				$no_ship_weekdays[] = intval( $key );
+	private function get_no_ship_weekdays() {
+		$weekdays = array();
+		foreach ( array( 'sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat' ) as $weekday => $name ) {
+			if ( get_option( 'wc4jp-no-' . $name ) ) {
+				$weekdays[] = $weekday;
 			}
 		}
+		return 7 === count( $weekdays ) ? array() : $weekdays;
+	}
 
-		if ( empty( $no_ship_weekdays ) ) {
-			return $start_date;
+	/**
+	 * The first day the store ships on: the first day from today that is
+	 * neither in the holiday nor a no-ship weekday.
+	 *
+	 * Until 3.4.1 only today was checked against the holiday, before the
+	 * no-ship weekdays were skipped, so skipping them could land in a
+	 * holiday that started later (#381).
+	 *
+	 * This copy and JP4WC_Delivery::get_first_shipping_day() decide the same way.
+	 *
+	 * @since 3.4.1
+	 *
+	 * @param string        $today            Today by the deadline, Y-m-d.
+	 * @param string[]|null $holiday          The holiday from get_holiday_term().
+	 * @param int[]         $no_ship_weekdays The weekdays from get_no_ship_weekdays().
+	 * @return string The first shipping day, Y-m-d.
+	 */
+	private function get_first_shipping_day( $today, $holiday, $no_ship_weekdays ) {
+		$utc = new DateTimeZone( 'UTC' );
+		$day = date_create_immutable( $today, $utc );
+		if ( false === $day ) {
+			return $today;
 		}
-
-		$start_timestamp = strtotime( $start_date );
-		$days_to_add     = 0;
-
-		while ( true ) {
-			$current_day = date_i18n( 'w', strtotime( "+$days_to_add days", $start_timestamp ) );
-			if ( ! in_array( intval( $current_day ), $no_ship_weekdays, true ) ) {
+		// At most 13 steps: six no-ship weekdays in a row before the holiday,
+		// the jump over it, and six more after it.
+		for ( $i = 0; $i < 13; $i++ ) {
+			$date = $day->format( 'Y-m-d' );
+			if ( null !== $holiday && $date >= $holiday[0] && $date <= $holiday[1] ) {
+				// A Y-m-d date that get_holiday_term() wrote.
+				$day = ( new DateTimeImmutable( $holiday[1], $utc ) )->modify( '+1 day' );
+			} elseif ( in_array( (int) $day->format( 'w' ), $no_ship_weekdays, true ) ) {
+				$day = $day->modify( '+1 day' );
+			} else {
 				break;
 			}
-			++$days_to_add;
 		}
+		return $day->format( 'Y-m-d' );
+	}
 
-		return date_i18n( 'Y-m-d', strtotime( "+$days_to_add days", $start_timestamp ) );
+	/**
+	 * Whether a delivery date would have to ship in the holiday.
+	 *
+	 * A parcel ships the start date's days (配達予約可能開始日) before its
+	 * delivery date, moved back past any no-ship weekdays. Only the weekday
+	 * decides that move, holiday or not: with the holiday from a no-ship
+	 * Sunday, a parcel due to ship that Sunday ships on the Saturday before
+	 * and its date stays. The days before the holiday stay too: a parcel
+	 * shipped then can arrive in the holiday (#381).
+	 *
+	 * A date that cannot be read is not shipped in the holiday: the dates of
+	 * the list come from date_i18n(), whose filter may change the digits,
+	 * and new DateTimeImmutable() would throw on every request.
+	 *
+	 * This copy and JP4WC_Delivery::is_shipped_in_holiday() decide the same way.
+	 *
+	 * @since 3.4.1
+	 *
+	 * @param string        $delivery_date    The delivery date, Y-m-d.
+	 * @param int           $offset           The start date, in days.
+	 * @param string[]|null $holiday          The holiday from get_holiday_term().
+	 * @param int[]         $no_ship_weekdays The weekdays from get_no_ship_weekdays().
+	 * @return bool
+	 */
+	private function is_shipped_in_holiday( $delivery_date, $offset, $holiday, $no_ship_weekdays ) {
+		if ( null === $holiday ) {
+			return false;
+		}
+		$day = date_create_immutable( $delivery_date, new DateTimeZone( 'UTC' ) );
+		if ( false === $day ) {
+			return false;
+		}
+		$day = $day->modify( '-' . $offset . ' days' );
+		// At most six weekdays are no-ship weekdays.
+		for ( $i = 0; $i < 6; $i++ ) {
+			if ( ! in_array( (int) $day->format( 'w' ), $no_ship_weekdays, true ) ) {
+				break;
+			}
+			$day = $day->modify( '-1 day' );
+		}
+		$date = $day->format( 'Y-m-d' );
+		return $date >= $holiday[0] && $date <= $holiday[1];
 	}
 
 	/**

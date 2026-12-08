@@ -5,7 +5,7 @@ Tags: woocommerce, ecommerce, e-commerce, Japanese
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 3.4.0
+Stable tag: 3.4.1
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -54,7 +54,7 @@ Works smoothly with WooCommerce core features and popular extensions. Fully comp
 * Delivery time slot management
 * Holiday and non-delivery day settings
 * Weekend and specific date exclusions
-* Delivery-related fields hidden when free shipping is applied
+* Only free shipping offered when an order qualifies for it (the other shipping rates are hidden)
 
 **Payment Methods**
 * Bank Transfer (Japanese banks)
@@ -116,7 +116,7 @@ PRO is sold on wc4jp-pro.work, not on WordPress.org, and questions about it go t
 
 This plugin connects to the following third-party services:
 
-* **Yahoo! Japan Web API** (yahoo.co.jp) — used by the postal-code auto-fill feature to look up a Japanese address from a postal code entered at checkout. The postal code is sent to Yahoo! Japan's address lookup API whenever a customer uses this feature; it uses a merchant-configured Application ID (Japan Settings → Address Form) if one is set, and a bundled shared ID otherwise, so it is active whenever the postal-code auto-fill feature itself is used, not only once an ID is configured. See Yahoo! Japan's own site for their terms of service and privacy policy.
+* **Yahoo! Japan Web API** (yahoo.co.jp) — used by the postal-code auto-fill feature to look up a Japanese address from a postal code entered at checkout. The postal code is sent to Yahoo! Japan's address lookup API whenever a customer uses this feature; it uses a merchant-configured Application ID (WooCommerce → JP4WC Settings → General Settings → Yahoo APP ID) if one is set, and a bundled shared ID otherwise, so it is active whenever the postal-code auto-fill feature itself is used, not only once an ID is configured. See Yahoo! Japan's own site for their terms of service and privacy policy.
 * **Paidy payment API** (api.paidy.com) — used by the Paidy (Buy Now, Pay Later) payment gateway to process and verify payments. Only active when the Paidy gateway is enabled. See Paidy's own site for their terms of service and privacy policy.
 * **Artisan Workshop Paidy onboarding intermediary** (paidy.artws.info) — used only while applying for a Paidy merchant account through this plugin's setup wizard (available even before the gateway is enabled, since onboarding is how it becomes eligible to be enabled). Submitting the application form sends the store's site name and URL, the merchant's contact details (email, phone), the representative's name and date of birth, the submitted screening survey answers, and a site-specific verification hash, to this Artisan Workshop-operated intermediary, which relays the application to Paidy and later delivers the issued API credentials back to the site.
 * **Artisan Workshop vulnerability feed** (wc.artws.info) — used by the security check (WooCommerce → JP4WC Settings → Security), which is on by default, including on sites updated from an earlier version. Shortly after the plugin is installed or updated, and then once a day, WP-Cron downloads the list of known vulnerabilities in WordPress plugins, themes and core from `https://wc.artws.info/feed/v1/` (data from Wordfence Intelligence) and compares it with the installed software on the site itself; "Re-check now" on the Security tab also downloads it at once when no list is stored yet. The requests are plain downloads: they carry only a User-Agent header with the versions of this plugin, WordPress, WooCommerce and PHP, and like any request they reveal the server's IP address. These downloads do not send the site URL, the list of installed plugins and themes or the results of the check (only the free security check below sends them, after consent); the other checks on the Security tab run on the site and send requests only to the site's own address. Turning the security check off on the Security tab stops the requests and deletes the downloaded data and the results. Terms of use: https://wc.artws.info/security-assessment-term/ Privacy policy: https://wc.artws.info/privacy-policy/
@@ -126,7 +126,7 @@ This plugin connects to the following third-party services:
 
 = Minimum Requirements =
 
-* WordPress 6.0 or greater
+* WordPress 6.7 or greater
 * WooCommerce 8.0 or greater
 * PHP version 8.3 or greater
 * MySQL version 5.6 or greater
@@ -164,7 +164,7 @@ Yes! Version 2.8.0 and later fully supports the new WooCommerce Blocks checkout 
 
 = How do I enable the postal code auto-fill feature? =
 
-You need to obtain a free Yahoo! Japan Application ID from the Yahoo! Developer Network. Once you have the ID, enter it in the WooCommerce → Settings → Japan Settings → Address Form section.(Classic Checkout only)
+Turn on **Automatic zip code entry** in WooCommerce → JP4WC Settings → General Settings → Address Display Setting (under "Classic Checkout only"), then enter in **Yahoo APP ID** a free Application ID from the Yahoo! Developer Network. Left empty, it uses a shared ID bundled with the plugin, which is meant only for a short test. It works on the classic checkout and the address forms of My Account, not in the Checkout block.
 
 = Which payment methods are included? =
 
@@ -176,7 +176,7 @@ Yes, absolutely! All features are modular and can be enabled or disabled individ
 
 = Is the plugin compatible with multilingual sites? =
 
-Yes, the plugin is compatible with WPML and other multilingual plugins. It automatically detects the language and adjusts features accordingly. Japanese-specific features are only applied when the site language is set to Japanese.
+When WPML is active, everything this plugin adds to WooCommerce's address forms and formatted addresses is used only while WPML's current language is Japanese (the plugin reads WPML's `ICL_LANGUAGE_CODE` constant): the name reading fields, the Shipping Phone field, the Company Name setting, the honorific (様) and the Japanese address format, on the classic checkout, in My Account and in order addresses. The other features, including the name reading fields of the Checkout block, the delivery date and time and the payment methods, work the same in every language. No other language setting is checked: without WPML, these features do not depend on the site language.
 
 = How do I show prices as "1,000円" instead of "¥1,000"? =
 
@@ -184,7 +184,7 @@ Turn on **Show yen amounts as "1,000円"** in WooCommerce → JP4WC Settings →
 
 = How do I set up delivery date and time selection? =
 
-Go to WooCommerce → Settings → Japan Settings → Delivery Date. You can configure available delivery times, set holidays, exclude specific days of the week, and customize the delivery date display format.
+Go to WooCommerce → JP4WC Settings → Shipment Settings. In Delivery date designation and Delivery Time designation you can turn on each field, set the delivery time zones, set holidays, exclude the days of the week you don't ship, and choose the date format saved on orders from the classic checkout.
 
 = Does this plugin modify WooCommerce core files? =
 
@@ -199,6 +199,17 @@ For support, please visit the [plugin support forum](https://wordpress.org/suppo
 Yes, Japanized for WooCommerce is completely free and open source under the GPLv3 license, and none of its features is locked behind a license key or a paid upgrade. Japanized for WooCommerce PRO is a separate paid add-on by the same author for stores that want more (see "Japanized for WooCommerce PRO (paid add-on)" in the Description).
 
 == Changelog ==
+
+= 3.4.1 - 2026-12-07 =
+* **Fixed** - The first delivery date offered at checkout is now decided in the site's time zone. Between midnight and 9:00 in Japan, a time past the "Delivery deadline" was compared with the previous day in UTC, so the list started from today instead of the next day. This applies to both the Checkout block and the classic checkout; an empty "Delivery deadline" now counts from the next day at any hour, as it already did during the day (#371)
+* **Fixed** - On the classic checkout, a store that had never changed "Start Date" got today as the first delivery date all day, whatever the "Delivery deadline", the holiday term and the no-delivery weekdays. An empty "Start Date" now counts as 0, as in the Checkout block, so those settings apply (#371)
+* **Fixed** - The Checkout block no longer shows the delivery date and time to a cart that needs no shipping, such as one of downloads only (with WooCommerce 9.9 or later), so the order goes through while "Preferred delivery date required" or "Delivery time zone required" is on. WooCommerce also treats every cart as needing no shipping when shipping is turned off for the store or no shipping method is set up, so the fields do not show there either. A date or time chosen while the cart still needed shipping is not saved with the order (#370)
+* **Fixed** - An order without shipping is no longer marked as failed after payment, with an e-mail to the shop, for having no delivery date or time while they are required. This happened to classic checkout orders of virtual products only, and to Checkout block orders of downloads paid later on the order payment page (#370)
+* **Fixed** - The "Holiday term" now works for a holiday set ahead of time: the delivery dates offered at checkout leave out every date that would have to ship during the holiday. Before, it only moved the first date while today was inside the holiday. A date ships the "Start Date" days before it, moved back past any no-delivery weekdays; dates shipped before the holiday that arrive during it stay, and the first date counts from the first day that is neither in the holiday nor a no-delivery weekday. This applies to both the Checkout block and the classic checkout (#381)
+* **Fixed** - A holiday term with only one date, a start date after the end date, or a date that cannot be read is now ignored at both checkouts (the classic checkout read an empty start date as a holiday up to the end date), and setting all seven no-delivery weekdays no longer makes pages time out while the delivery dates are calculated (#381)
+* **Added** - The Shipment Settings tab explains how the no-delivery weekdays and the holiday term decide the delivery dates offered (#381)
+* **Fixed** - The "Delivery Term" of the delivery date settings now means the same on the settings screen and at both checkouts. A term never changed showed 14 on the settings screen, but the Checkout block offered the first date and the 7 days after it, and the classic checkout offered no delivery dates at all. All three now use 7, and the settings screen shows the term in use and saves 7 for an empty field (#372)
+* **Changed** - A "Delivery Term" of 0 now offers only the first date at both checkouts; the Checkout block used to treat 0 as 7. The term is kept between 0 and 365 days and a value that is not a number counts as 7, where such a value, or a very large one, used to make the delivery date calculation run until PHP ran out of memory. The help text of the field explains this (#372)
 
 = 3.4.0 - 2026-12-04 =
 * **Added** - On the Security tab, a one-line pointer to a paid option of the plugin author beside checks that need action: after the "How to fix" text of the automatic updates check, the scheduled updates of JP4WC PRO (while JP4WC PRO is not active), and at the bottom of the tab, the maintenance service "Security for WooCommerce" (while any check fails). The lines are fixed text chosen from the check results on the site only, send nothing and are not part of the free security check. They show only to users who manage WooCommerce and use the admin in Japanese, and "Hide recommendations" on the General tab turns them off (#352)

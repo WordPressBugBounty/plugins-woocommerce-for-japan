@@ -2211,8 +2211,12 @@ msgid "Delivery Term"
 msgstr "配達予約可能期間"
 
 #: assets/js/build/admin/settings.js:1
-msgid "Number of days to accept delivery date"
-msgstr "配送日を受け入れるまでの日数"
+msgid ""
+"Number of days after the first date that can also be chosen (0 to 365). 0 "
+"offers only the first date; an empty field is saved as 7."
+msgstr ""
+"最初に選べる日から、何日先まで選べるようにするかの日数（0〜365）。0 なら最初"
+"の日だけ、空欄で保存すると 7 になります。"
 
 #: assets/js/build/admin/settings.js:1
 msgid "Unspecified date description"
@@ -2243,8 +2247,31 @@ msgid "No delivery weekday"
 msgstr "未出荷曜日"
 
 #: assets/js/build/admin/settings.js:1
+msgid ""
+"Days of the week you do not ship. The first delivery date is counted from "
+"the next day you ship. Delivery dates on these days stay in the list, as a "
+"parcel shipped earlier can arrive on them, unless the holiday term leaves "
+"them out."
+msgstr ""
+"出荷しない曜日です。最初に選べる配達日は、次に出荷する日から数えます。この曜"
+"日の配達日は、前に出荷した荷物が届くことがあるので、選択肢に残します（祝日期"
+"間で外れる日を除く）。"
+
+#: assets/js/build/admin/settings.js:1
 msgid "Holiday term"
 msgstr "祝日期間"
+
+#: assets/js/build/admin/settings.js:1
+msgid ""
+"You do not ship from the holiday start date to the holiday end date. "
+"Delivery dates that would have to ship in this period are not offered. A "
+"delivery date ships the Start Date days before it, moved back past any no-"
+"ship weekdays."
+msgstr ""
+"休暇開始日から休暇終了日までは出荷しません。この期間に出荷しないと間に合わな"
+"い配達日は、配達希望日の選択肢に出しません。配達日の出荷日は、配達日から「配"
+"達予約可能開始日」の日数を引いた日です（未出荷曜日に当たるときは、未出荷曜日"
+"でない日までさかのぼります）。"
 
 #: assets/js/build/admin/settings.js:1
 msgid "Holiday start date"
