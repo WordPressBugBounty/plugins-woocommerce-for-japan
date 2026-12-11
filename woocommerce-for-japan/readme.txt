@@ -5,7 +5,7 @@ Tags: woocommerce, ecommerce, e-commerce, Japanese
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 3.4.1
+Stable tag: 3.4.2
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -199,6 +199,13 @@ For support, please visit the [plugin support forum](https://wordpress.org/suppo
 Yes, Japanized for WooCommerce is completely free and open source under the GPLv3 license, and none of its features is locked behind a license key or a paid upgrade. Japanized for WooCommerce PRO is a separate paid add-on by the same author for stores that want more (see "Japanized for WooCommerce PRO (paid add-on)" in the Description).
 
 == Changelog ==
+
+= 3.4.2 - 2026-12-11 =
+* **Fixed** - Saving a Checkout block order on the admin order screen no longer changes its delivery date or time when they were left alone. A date that is no longer among the dates offered at checkout, or a time zone that was removed or renamed in the settings, was replaced by the first one in the list (#368)
+* **Changed** - On the admin order screen, the delivery date and time of a Checkout block order are now edited only in the "Shipping Detail" box. The shipping address form (opened with the pencil icon) no longer has them, since saving that form undid a change made in the box; the shipping section still shows them (#369)
+* **Fixed** - Saving a Checkout block order on the admin order screen no longer keeps a second copy of its delivery date and time, which made e-mails and the order details page show them twice and could differ from the first after an edit. Each order now keeps one record, shown once. Where an order already has two different values, the one shown in the "Shipping Detail" box is used and the next update keeps only it; until then, its e-mails still show both. The "Delivery" column of the orders list now also shows the delivery date and time of Checkout block orders, which it left empty (#369)
+* **Fixed** - The fields of the settings screen no longer take their width from the length of their help text, which gave fields of the same kind different widths ("Delivery Term" was several times wider than "Start Date" above it) and wrapped some labels, such as "Date format". Number fields are now up to 160px wide, short texts and selects up to 400px, and text areas take the whole row. The tabs added by JP4WC PRO look as before (#392)
+* **Added** - The security notice in the admin and the Security tab now show which edition of a plugin is installed when its WordPress.org version and the version sold by its author share one plugin slug, as with UpdraftPlus: after the name and version, "Edition: UpdraftPlus (WordPress.org)" for 1.x or "Edition: UpdraftPlus (updraftplus.com / Premium)" for 2.x. The edition is decided by the first number of the installed version, from the list that comes with the vulnerability data of wc.artws.info. Which vulnerabilities are reported does not change, and a notice that was closed does not come back for this. The `jp4wc_security_software_editions` filter can change the list (#403)
 
 = 3.4.1 - 2026-12-07 =
 * **Fixed** - The first delivery date offered at checkout is now decided in the site's time zone. Between midnight and 9:00 in Japan, a time past the "Delivery deadline" was compared with the previous day in UTC, so the list started from today instead of the next day. This applies to both the Checkout block and the classic checkout; an empty "Delivery deadline" now counts from the next day at any hour, as it already did during the day (#371)

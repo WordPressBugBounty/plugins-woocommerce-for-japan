@@ -246,6 +246,12 @@ class JP4WC_Delivery_Blocks_Integration implements IntegrationInterface {
 			add_action( 'woocommerce_store_api_checkout_update_order_from_request', array( __CLASS__, 'clear_hidden_fields_from_order' ), 10, 2 );
 		}
 
+		// The "Shipping Detail" box edits the values on the order edit screen
+		// (#369). After WooCommerce adds the fields to its form (priority 10).
+		if ( $registered ) {
+			add_filter( 'woocommerce_admin_shipping_fields', array( __CLASS__, 'remove_fields_from_admin_edit_form' ), 20, 3 );
+		}
+
 		// Flag already set at the beginning of this method.
 		$this->fields_registered = true;
 	}
@@ -338,6 +344,43 @@ class JP4WC_Delivery_Blocks_Integration implements IntegrationInterface {
 		foreach ( self::ORDER_META_KEYS as $key ) {
 			$order->delete_meta_data( $key );
 		}
+	}
+
+	/**
+	 * Take the delivery fields off WooCommerce's order edit form.
+	 *
+	 * WooCommerce puts the Checkout block's delivery fields on the shipping
+	 * edit form of the order edit screen (CheckoutFieldsAdmin::admin_order_fields())
+	 * and saves what that form posts on every update
+	 * (WC_Meta_Box_Order_Data::save(), priority 40). The "Shipping Detail"
+	 * box of JP4WC_Delivery saves the same values earlier (priority 0), so
+	 * a change made in the box was replaced by the form's value (#369).
+	 * The form also offers only the dates and time zones that can be chosen
+	 * now (#368), and lists no field without a value. The box is now the
+	 * one place to edit them; the shipping section still shows them, as
+	 * that is the `view` context. WooCommerce's save reads the fields of the
+	 * `edit` context, so it leaves them alone. Fields are told apart by
+	 * their `id`: WooCommerce may change the array keys.
+	 *
+	 * @since 3.4.2
+	 *
+	 * @param array              $fields  The shipping fields of the order edit screen.
+	 * @param WC_Order|bool|null $order   The order.
+	 * @param string             $context The context of the fields (view or edit).
+	 * @return array
+	 */
+	public static function remove_fields_from_admin_edit_form( $fields, $order = null, $context = 'edit' ) {
+		if ( 'edit' !== $context || ! is_array( $fields ) ) {
+			return $fields;
+		}
+
+		foreach ( $fields as $key => $field ) {
+			if ( is_array( $field ) && isset( $field['id'] ) && in_array( $field['id'], self::ORDER_META_KEYS, true ) ) {
+				unset( $fields[ $key ] );
+			}
+		}
+
+		return $fields;
 	}
 
 	/**
