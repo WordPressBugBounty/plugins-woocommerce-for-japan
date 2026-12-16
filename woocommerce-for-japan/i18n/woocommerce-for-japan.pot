@@ -824,12 +824,12 @@ msgstr ""
 msgid "Special conditions"
 msgstr ""
 
-#: includes/class-jp4wc-shortcodes.php:110
-msgid " and "
+#: includes/class-jp4wc-shortcodes.php:196
+msgid "The following required items of \"Notation based on the Specified Commercial Transactions Law\" are empty, so the table leaves them out. Only users who can manage WooCommerce see this message."
 msgstr ""
 
-#: includes/class-jp4wc-shortcodes.php:113
-msgid "The following items of \"Notation based on the Specified Commercial Transactions Law\" have not been entered. Please enter the item of \"Notation based on Specified Commercial Transactions Law\" from the management screen."
+#: includes/class-jp4wc-shortcodes.php:202
+msgid "Enter them on the Commercial Law tab of the JP4WC settings"
 msgstr ""
 
 #: includes/class-jp4wc-xmlrpc-guard.php:272
@@ -1483,6 +1483,10 @@ msgstr ""
 msgid "Paidy onboarding is not configured."
 msgstr ""
 
+#: includes/gateways/paidy/class-wc-paidy-apply-receiver.php:629
+msgid "Paidy onboarding results are not accepted at the moment."
+msgstr ""
+
 #: includes/gateways/paidy/class-wc-paidy-apply-receiver.php:618
 msgid "Invalid application ID format."
 msgstr ""
@@ -2044,6 +2048,18 @@ msgid "Check it if you want to use delivery time zone."
 msgstr ""
 
 #: assets/js/build/admin/settings.js:1
+msgid "There is no delivery time zone, and \"Morning\" is off. With these settings, the Checkout block does not show the delivery time zone field, and the classic checkout shows it with no time zone to choose. Add a time zone under \"Delivery time zone management\" below, or turn on the option that shows \"Morning\" as the first time zone."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "As \"Delivery time zone required\" is also on, no order that needs shipping can be placed at the classic checkout."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "The time zone rows have neither a start time nor an end time. With these settings, every time zone customers can choose has no times. Enter the start and end times, or remove the empty rows and turn on the option that shows \"Morning\" as the first time zone."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
 msgid "Delivery time zone required"
 msgstr ""
 
@@ -2544,6 +2560,12 @@ msgstr ""
 msgid "Plugins and themes"
 msgstr ""
 
+#. translators: %s: The start time as saved, such as 14時.
+#: assets/js/build/admin/settings.js:2
+#, js-format
+msgid "The start time \"%s\" does not read as a time in 24-hour form. Customers see it as it is. Enter the time again."
+msgstr ""
+
 #. translators: %d: number of plugins and themes
 #: assets/js/build/admin/settings.js:3
 #, js-format
@@ -2586,6 +2608,24 @@ msgstr ""
 
 #: assets/js/build/admin/settings.js:3
 msgid "Results of the checks"
+msgstr ""
+
+#. translators: %s: The end time as saved, such as 16時.
+#: assets/js/build/admin/settings.js:3
+#, js-format
+msgid "The end time \"%s\" does not read as a time in 24-hour form. Customers see it as it is. Enter the time again."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:3
+msgid "There is no start time, so customers see a time zone with the end time only."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:3
+msgid "There is no end time, so customers see a time zone with the start time only."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:3
+msgid "The start time is not earlier than the end time. Check the times."
 msgstr ""
 
 #. translators: %d: number of checks
@@ -3249,6 +3289,74 @@ msgstr ""
 #: assets/js/build/admin/settings.js:10
 #: assets/js/build/admin/settings.js:23
 msgid "View the PRO version"
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "The following required items are empty. Items left empty are not shown in the table of the [jp4wc_law] shortcode."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "Mail-order sellers are asked by law to show a telephone number. See the Consumer Affairs Agency guide for when it may be left out."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "The address where the business actually operates, with the street number in full. Example: 1-1-1 Chiyoda, Chiyoda-ku, Tokyo 100-0001, Sample Building 3F"
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "Example: Shown on each product page (tax included)."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "Every way to pay that you accept, and when payment is due. Example: Credit card (when ordering), bank transfer (in advance, within 7 days of the order)"
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "Example: Add items to the cart, choose a payment method on the checkout page and place the order."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "The number of days until shipping, or the date by which you ship. Example: Shipped within 3 business days of the order (for bank transfer, after the payment is confirmed)."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "Shipping, fees and any other costs besides the price, as amounts. Example: Shipping (600 yen anywhere in Japan), cash on delivery fee (330 yen)"
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "Whether you accept returns and, if you do, the conditions such as the deadline, and who pays the shipping. Example: Contact us within 8 days of delivery. The shipping cost of a return for the customer's own reasons is paid by the customer."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "Any other conditions of sale, such as a limit on quantities. Example: Up to 3 per customer"
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "To show these items on your site, put the shortcode below in a page (in the block editor, in a Shortcode block). The items entered are shown as a table, and items left empty are not shown."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "Copy the shortcode"
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "Shortcode copied"
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "A line break entered in a field breaks the line in the table too. You can also write links (a), line breaks (br) and bold text (strong, b) in HTML."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "Specified Commercial Transactions Act guide: mail order (Consumer Affairs Agency, in Japanese)"
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "The format of the preferred delivery date saved to orders placed at the classic checkout. The dates customers choose from, and the dates of orders placed with the Checkout block (saved as Y-m-d), do not use it."
+msgstr ""
+
+#: assets/js/build/admin/settings.js:1
+msgid "Customers see the times in 24-hour form."
 msgstr ""
 
 #: assets/js/build/admin/settings.js:23
