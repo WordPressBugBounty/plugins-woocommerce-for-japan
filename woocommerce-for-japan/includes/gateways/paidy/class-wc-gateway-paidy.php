@@ -580,9 +580,31 @@ class WC_Gateway_Paidy extends WC_Payment_Gateway {
 			'webhook'             => array(
 				'title'       => __( 'About Webhook', 'woocommerce-for-japan' ),
 				'type'        => 'title',
-				'description' => __( 'The webhooks set in the Paidy management screen are as follows. <br />', 'woocommerce-for-japan' ) . '<strong>' . home_url() . '/wp-json/paidy/v1/order/</strong>',
+				'description' => __( 'The webhooks set in the Paidy management screen are as follows. <br />', 'woocommerce-for-japan' ) . '<strong>' . esc_html( $this->get_webhook_url() ) . '</strong>',
 			),
 		);
+	}
+
+	/**
+	 * The webhook URL to register at Paidy.
+	 *
+	 * With plain permalinks /wp-json/ answers 404, or the home page with a 200 that Paidy
+	 * takes as delivered, so the URL follows the permalink setting (#443).
+	 *
+	 * The constructor needs it, and other code may load WooCommerce's gateways before
+	 * WordPress creates $wp_rewrite (after plugins_loaded), which rest_url() reads with any
+	 * other permalinks: a fatal error there would take the whole site down.
+	 *
+	 * @since 3.6.0
+	 *
+	 * @return string
+	 */
+	private function get_webhook_url() {
+		if ( empty( $GLOBALS['wp_rewrite'] ) && get_option( 'permalink_structure' ) ) {
+			return home_url( '/' . rest_get_url_prefix() . '/paidy/v1/order/' );
+		}
+
+		return rest_url( 'paidy/v1/order/' );
 	}
 
 	/**
@@ -886,6 +908,26 @@ class WC_Gateway_Paidy extends WC_Payment_Gateway {
 		$order_amount = $order->get_total();
 		$tax          = $order_amount - $paidy_amount - $order->get_shipping_total();
 
+		// The pages Paidy Checkout sends the buyer back to. Print them as JSON, not with
+		// esc_url(): it turns "&" into a numeric character reference, which a script does not
+		// decode, so with another parameter in the return URL everything after the "#" of the
+		// reference became the fragment and the payment ID never reached the server (#441).
+		$json_flags       = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+		$return_urls_json = wp_json_encode(
+			array(
+				'complete' => esc_url_raw( $this->get_return_url( $order ) ),
+				'checkout' => esc_url_raw( add_query_arg( 'order_id', $order_id, wc_get_checkout_url() ) ),
+			),
+			$json_flags
+		);
+		if ( false === $return_urls_json ) {
+			$return_urls_json = '{}';
+		}
+		$logo_url_json = wp_json_encode( esc_url_raw( (string) $logo_image_url ), $json_flags );
+		if ( false === $logo_url_json ) {
+			$logo_url_json = '""';
+		}
+
 		if ( 'yes' === $this->enabled && isset( $api_public_key ) && '' !== $api_public_key && 'pending' === $order->get_status() ) :
 			?>
 			<script type="text/javascript">
@@ -893,9 +935,16 @@ class WC_Gateway_Paidy extends WC_Payment_Gateway {
 				jQuery(window).on('load', function(){
 					paidyPay();
 				})
+				var paidyReturnUrls = <?php echo $return_urls_json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON from wp_json_encode() with the JSON_HEX_* flags above, safe inside an inline script. ?>;
+				function paidyReturnUrl(base, name, value) {
+					// Keeps the parameters the URL already has, and encodes the value.
+					var url = new URL(base, window.location.href);
+					url.searchParams.set(name, value);
+					return url.href;
+				}
 				var config = {
 					"api_key": "<?php echo esc_js( $api_public_key ); ?>",
-					"logo_url": "<?php echo esc_url( $logo_image_url ); ?>",
+					"logo_url": <?php echo $logo_url_json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON from wp_json_encode() with the JSON_HEX_* flags above, safe inside an inline script. ?>,
 					"closed": function(callbackData) {
 						/*
 						Data returned in the callback:
@@ -905,12 +954,11 @@ class WC_Gateway_Paidy extends WC_Payment_Gateway {
 						callbackData.created_at,
 						callbackData.status
 						*/
-						if(callbackData.status === "rejected"){
-							window.location.href = "<?php echo esc_url( wc_get_checkout_url() . '?status=' ) . '" + callbackData.status + "&order_id=' . esc_js( $order_id ); ?>";
-						}else if(callbackData.status === "authorized"){
-							window.location.href = "<?php echo esc_url( $this->get_return_url( $order ) ) . '&transaction_id='; ?>" + callbackData.id;
+						if(callbackData.status === "authorized"){
+							window.location.href = paidyReturnUrl(paidyReturnUrls.complete, "transaction_id", callbackData.id);
 						}else{
-							window.location.href = "<?php echo esc_url( wc_get_checkout_url() ) . '?status='; ?>" + callbackData.status + "&order_id=<?php echo esc_js( $order_id ); ?>";
+							// "rejected", "closed" and so on; see handle_checkout_return().
+							window.location.href = paidyReturnUrl(paidyReturnUrls.checkout, "status", callbackData.status);
 						}
 					}
 				};
@@ -1601,7 +1649,21 @@ class WC_Gateway_Paidy extends WC_Payment_Gateway {
 	 * @return bool True when the payment is verified for this order, false otherwise.
 	 */
 	public function paidy_verify_payment_for_order( $order, $transaction_id ) {
-		if ( ! $order instanceof WC_Order || empty( $transaction_id ) ) {
+		if ( ! $order instanceof WC_Order ) {
+			$this->jp4wc_framework->jp4wc_debug_log(
+				'Paidy payment verification failed: the order was not found',
+				$this->debug,
+				'paidy-wc'
+			);
+			return false;
+		}
+
+		if ( empty( $transaction_id ) ) {
+			$this->jp4wc_framework->jp4wc_debug_log(
+				'Paidy payment verification failed: no payment ID was given for order ' . $order->get_id(),
+				$this->debug,
+				'paidy-wc'
+			);
 			return false;
 		}
 
